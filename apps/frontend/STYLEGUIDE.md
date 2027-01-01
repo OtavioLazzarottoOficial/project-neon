@@ -104,9 +104,9 @@ Regras:
   Campos com ícone à esquerda (`InputWithIcon`) e senha com o olho para mostrar (`PasswordInput`), ambos em
   `components/input-with-icon.tsx`. O botão principal do login é arredondado (`rounded-full`) com degradê de
   `primary` para `brand`.
-- **Telas logadas** (`AppLayout`): barra lateral fixa à esquerda (`w-60`, fundo `background`, borda à direita) a partir
+- **Telas logadas** (`AppLayout`): barra lateral fixa à esquerda (`w-52`, 208 px, fundo `background`, borda à direita) a partir
   de 1024 px (`lg`): logo no alto, "Início", o título "Módulos" e um item por módulo (ícone `size-4` + nome; item
-  ativo com fundo `bg-primary/10` e texto `text-primary`) e, no pé, o menu da conta (nome, e-mail e engrenagem,
+  ativo com fundo `bg-primary/10` e texto `text-primary`) e, no pé, o menu da conta (nome e engrenagem,
   abrindo para cima). Em cima do conteúdo, uma barra de `h-14` (alinhada com a linha do logo) com o tema no canto
   direito. Abaixo de 1024 px, essa barra ganha à esquerda o botão ☰ (abre a mesma navegação numa gaveta à esquerda,
   `Sheet`, que fecha ao escolher uma tela) e o logo, e à direita a engrenagem ao lado do tema. O conteúdo vai sobre

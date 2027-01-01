@@ -16,7 +16,7 @@ import type { User } from '@/types/api'
 interface UserMenuProps {
   user: User
   onSignOut: () => void
-  /** `icon`: só a engrenagem (cabeçalho do celular); `sidebar`: nome, e-mail e engrenagem no pé da barra lateral. */
+  /** `icon`: só a engrenagem (cabeçalho do celular); `sidebar`: nome e engrenagem no pé da barra lateral. */
   variant?: 'icon' | 'sidebar'
 }
 
@@ -31,11 +31,9 @@ export function UserMenu({ user, onSignOut, variant = 'icon' }: UserMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         {sidebar ? (
-          <Button variant="ghost" className="h-auto w-full justify-between gap-2 px-2 py-2 text-left" aria-label={`Menu de ${user.name}`}>
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-medium">{user.name}</span>
-              <span className="block truncate text-xs font-normal text-muted-foreground">{user.email}</span>
-            </span>
+          <Button variant="ghost" className="h-9 w-full justify-between gap-2 px-2 text-left" aria-label={`Menu de ${user.name}`}>
+            {/* Só o nome; o e-mail aparece no alto do menu */}
+            <span className="min-w-0 truncate text-sm font-medium">{user.name}</span>
             <Settings className="size-4 shrink-0 text-muted-foreground" />
           </Button>
         ) : (

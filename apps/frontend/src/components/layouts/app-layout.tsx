@@ -59,9 +59,9 @@ export function AppLayout({ user, children }: AppLayoutProps) {
   }
 
   return (
-    <div className="min-h-svh bg-muted lg:pl-60 dark:bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r bg-background max-lg:hidden">
-        <Link to="/" className="flex h-14 shrink-0 items-center border-b px-6" aria-label="Início">
+    <div className="min-h-svh bg-muted lg:pl-52 dark:bg-background">
+      <aside className="fixed inset-y-0 left-0 z-30 flex w-52 flex-col border-r bg-background max-lg:hidden">
+        <Link to="/" className="flex h-14 shrink-0 items-center border-b px-5" aria-label="Início">
           <Logo markClassName="size-6" />
         </Link>
         <div className="flex-1 overflow-y-auto py-3">
