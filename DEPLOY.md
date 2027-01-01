@@ -123,7 +123,8 @@ falam com a API. Se quiser usar um, acrescente a URL dele no `CORS_ORIGIN`.
 
 ## Depois
 
-- **Publicar mudanças:** `git push` na `main`. A Vercel refaz o site quando `apps/frontend` ou as dependências
-  mudam (`ignoreCommand`); o Render refaz a API quando `apps/backend` ou as dependências mudam (`buildFilter`).
+- **Publicar mudanças:** `git push` na `main`. A Vercel refaz o site a cada push (o build leva ~30 s; sem
+  `ignoreCommand`, porque ele também cancelava o Redeploy feito só para aplicar uma variável nova); o Render refaz
+  a API quando `apps/backend` ou as dependências mudam (`buildFilter`).
 - **Migração nova:** crie com `npm run db:migrate -w backend` em desenvolvimento e faça o commit da pasta
   `prisma/migrations`; o deploy do Render aplica com `prisma migrate deploy`.
