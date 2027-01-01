@@ -39,9 +39,10 @@ Organizador pessoal da rotina, com um módulo por assunto: `finance` (controle d
   Cada feature fornece o próprio cartão; a junção fica na rota (camada app), porque uma feature não importa de
   outra. Módulo novo: crie o cartão `today-<nome>-card.tsx` na feature e acrescente na rota.
 - **Barra lateral** (`components/layouts/app-layout.tsx`): logo, Início e um item por módulo (Tarefas, Academia,
-  Alimentação, Finanças; lista `MODULES`), com o tema e o menu da conta (`UserMenu variant="sidebar"`) no pé.
-  Fixa à esquerda a partir de 1024 px (`lg`); abaixo disso, cabeçalho com ☰ que abre a mesma navegação numa gaveta
-  (`components/ui/sheet.tsx`), logo e engrenagem. Módulo novo: acrescente em `MODULES`.
+  Alimentação, Finanças; lista `MODULES`), com o menu da conta (`UserMenu variant="sidebar"`) no pé. O tema fica na
+  barra de cima, no canto direito. Fixa à esquerda a partir de 1024 px (`lg`); abaixo disso, a barra de cima ganha o ☰
+  que abre a mesma navegação numa gaveta (`components/ui/sheet.tsx`), o logo e a engrenagem. Módulo novo: acrescente
+  em `MODULES`.
   Um módulo com várias telas tem uma rota de layout com abas (ex.: `finance/route.tsx` com `FinanceLayout`)
   e as telas embaixo dela: `/finance` (painel), `/finance/transactions`, `/finance/recurrences`,
   `/finance/accounts` e `/finance/categories`. A academia: `/fitness` (fichas), `/fitness/exercises`,

@@ -21,7 +21,7 @@ são os tokens do tema em `src/index.css` e as regras abaixo.
 ## Cores
 
 O app abre no **tema escuro** (padrão, inspirado na referência de design: fundo quase preto, cartões um
-tom acima e cantos bem redondos). O seletor Escuro/Claro (`ThemeToggle`) fica no pé da barra lateral (e da gaveta, no celular) e no canto das telas de acesso;
+tom acima e cantos bem redondos). O seletor Escuro/Claro (`ThemeToggle`) fica no canto superior direito: na barra de cima das telas logadas e no canto das telas de acesso;
 a escolha fica guardada no navegador (`next-themes`, chave em `src/lib/theme.ts`).
 
 Cor principal **índigo**. Neutros: no claro, **cinza-azulado** (slate); no escuro, **quase preto neutro** (zinc).
@@ -34,7 +34,7 @@ para sair igual em qualquer tela. Os neutros são a escala `slate` do Tailwind. 
 | `primary`            | indigo-600 `#4F46E5`, texto branco | indigo-400, texto escuro | Ação principal, links, item ativo do menu, foco |
 | `accent`             | indigo-50             | indigo-950            | Fundo de hover em menus e listas            |
 | `brand`              | indigo-700, texto branco | indigo-950, texto indigo-50 | Fundo de marca das telas de acesso (com `brand-foreground` por cima) |
-| `background`         | branco                | zinc-950              | Fundo da barra lateral e do cabeçalho do celular; no escuro, também o das páginas |
+| `background`         | branco                | zinc-950              | Fundo da barra lateral e da barra de cima; no escuro, também o das páginas |
 | `card`               | branco                | zinc-900              | Cartões (no escuro, um tom acima do fundo)  |
 | `secondary` / `muted`| slate-100             | zinc-800              | Fundos discretos, botões secundários; no claro, fundo das páginas |
 | `muted-foreground`   | slate-500             | zinc-400              | Textos de apoio, descrições, legendas       |
@@ -106,9 +106,10 @@ Regras:
   `primary` para `brand`.
 - **Telas logadas** (`AppLayout`): barra lateral fixa à esquerda (`w-60`, fundo `background`, borda à direita) a partir
   de 1024 px (`lg`): logo no alto, "Início", o título "Módulos" e um item por módulo (ícone `size-4` + nome; item
-  ativo com fundo `bg-primary/10` e texto `text-primary`) e, no pé, o tema e o menu da conta (nome, e-mail e
-  engrenagem, abrindo para cima). Abaixo de 1024 px, cabeçalho com o botão ☰ (abre a mesma navegação numa gaveta
-  à esquerda, `Sheet`, que fecha ao escolher uma tela), o logo no meio e a engrenagem à direita. O conteúdo vai sobre
+  ativo com fundo `bg-primary/10` e texto `text-primary`) e, no pé, o menu da conta (nome, e-mail e engrenagem,
+  abrindo para cima). Em cima do conteúdo, uma barra de `h-14` (alinhada com a linha do logo) com o tema no canto
+  direito. Abaixo de 1024 px, essa barra ganha à esquerda o botão ☰ (abre a mesma navegação numa gaveta à esquerda,
+  `Sheet`, que fecha ao escolher uma tela) e o logo, e à direita a engrenagem ao lado do tema. O conteúdo vai sobre
   o fundo `muted`.
 - **Menu da engrenagem** (`UserMenu`): tudo da conta do usuário (Meus dados, Alterar senha, Sair)
   e, em grupos com título, as áreas que dependem de permissão (ex.: "Administração › Gerenciar

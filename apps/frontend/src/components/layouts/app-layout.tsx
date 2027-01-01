@@ -46,8 +46,8 @@ interface AppLayoutProps {
 }
 
 /**
- * Moldura das páginas de quem está logado: barra lateral à esquerda (logo, Início, módulos e, no pé, tema e conta)
- * e o conteúdo à direita. No celular e no tablet (abaixo de 1024 px), a barra vira uma gaveta aberta pelo botão do cabeçalho.
+ * Moldura das páginas de quem está logado: barra lateral à esquerda (logo, Início, módulos e, no pé, a conta),
+ * barra de cima com o tema no canto direito e o conteúdo embaixo. No celular e no tablet (abaixo de 1024 px), a barra vira uma gaveta aberta pelo botão do cabeçalho.
  */
 export function AppLayout({ user, children }: AppLayoutProps) {
   const navigate = useNavigate()
@@ -61,40 +61,43 @@ export function AppLayout({ user, children }: AppLayoutProps) {
   return (
     <div className="min-h-svh bg-muted lg:pl-60 dark:bg-background">
       <aside className="fixed inset-y-0 left-0 z-30 flex w-60 flex-col border-r bg-background max-lg:hidden">
-        <Link to="/" className="flex h-14 shrink-0 items-center px-6" aria-label="Início">
+        <Link to="/" className="flex h-14 shrink-0 items-center border-b px-6" aria-label="Início">
           <Logo markClassName="size-6" />
         </Link>
         <div className="flex-1 overflow-y-auto py-3">
           <SidebarNav />
         </div>
-        <div className="grid gap-2 border-t p-3">
-          <ThemeToggle className="justify-self-start" />
+        <div className="border-t p-3">
           <UserMenu user={user} onSignOut={handleSignOut} variant="sidebar" />
         </div>
       </aside>
 
-      {/* Celular: cabeçalho com o botão da gaveta, o logo e a engrenagem */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-2 border-b bg-background px-2 lg:hidden">
-        <Button variant="ghost" size="icon" aria-label="Abrir o menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
-          <Menu className="size-5" />
-        </Button>
-        <Link to="/" aria-label="Início">
-          <Logo markClassName="size-6" />
-        </Link>
-        <UserMenu user={user} onSignOut={handleSignOut} />
+      {/* Barra de cima: o tema no canto direito; abaixo de 1024 px, também o botão da gaveta, o logo e a engrenagem */}
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between gap-2 border-b bg-background px-2 sm:px-4 lg:px-6">
+        <div className="flex items-center gap-1 lg:hidden">
+          <Button variant="ghost" size="icon" aria-label="Abrir o menu" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
+            <Menu className="size-5" />
+          </Button>
+          <Link to="/" aria-label="Início">
+            <Logo markClassName="size-6" />
+          </Link>
+        </div>
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+          <ThemeToggle />
+          <div className="lg:hidden">
+            <UserMenu user={user} onSignOut={handleSignOut} />
+          </div>
+        </div>
       </header>
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
         <SheetContent side="left" className="w-64 gap-0 bg-background p-0 lg:hidden">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <SheetDescription className="sr-only">Início e os módulos do sistema.</SheetDescription>
-          <div className="flex h-14 shrink-0 items-center px-6">
+          <div className="flex h-14 shrink-0 items-center border-b px-6">
             <Logo markClassName="size-6" />
           </div>
           <div className="flex-1 overflow-y-auto py-3">
             <SidebarNav onNavigate={() => setDrawerOpen(false)} />
-          </div>
-          <div className="border-t p-3">
-            <ThemeToggle />
           </div>
         </SheetContent>
       </Sheet>
