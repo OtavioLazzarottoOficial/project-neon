@@ -38,9 +38,10 @@ Organizador pessoal da rotina, com um módulo por assunto: `finance` (controle d
   (`today-tasks-card.tsx`, `today-fitness-card.tsx`, `today-nutrition-card.tsx` e `today-finance-card.tsx`, cada um em `features/<nome>/components/`).
   Cada feature fornece o próprio cartão; a junção fica na rota (camada app), porque uma feature não importa de
   outra. Módulo novo: crie o cartão `today-<nome>-card.tsx` na feature e acrescente na rota.
-- **Menu de cima:** Início, um item por módulo (Tarefas, Academia, Alimentação, Finanças; lista `MODULES` em
-  `app-layout.tsx`) e, à direita, tema e engrenagem. No celular, "Início" some (o símbolo do logo já leva ao início)
-  e os módulos mostram só o ícone (o nome fica para leitor de tela e no `title`), para tudo caber em 375 px.
+- **Barra lateral** (`components/layouts/app-layout.tsx`): logo, Início e um item por módulo (Tarefas, Academia,
+  Alimentação, Finanças; lista `MODULES`), com o tema e o menu da conta (`UserMenu variant="sidebar"`) no pé.
+  Fixa à esquerda a partir de 1024 px (`lg`); abaixo disso, cabeçalho com ☰ que abre a mesma navegação numa gaveta
+  (`components/ui/sheet.tsx`), logo e engrenagem. Módulo novo: acrescente em `MODULES`.
   Um módulo com várias telas tem uma rota de layout com abas (ex.: `finance/route.tsx` com `FinanceLayout`)
   e as telas embaixo dela: `/finance` (painel), `/finance/transactions`, `/finance/recurrences`,
   `/finance/accounts` e `/finance/categories`. A academia: `/fitness` (fichas), `/fitness/exercises`,
