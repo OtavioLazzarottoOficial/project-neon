@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.turbo/
+.env
+.env.*
+!.env.example
+.vitest/
+*.tsbuildinfo
+
+# Backend
+/apps/backend/src/generated/prisma
+
+# Frontend
+/apps/frontend/src/app/routeTree.gen.ts
+
+# Arquivos temporarios do plugin do TanStack Router
+.tanstack/

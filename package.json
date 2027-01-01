@@ -1,0 +1,37 @@
+{
+  "name": "project",
+  "private": true,
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "services:up": "npm run services:up -w backend",
+    "services:down": "npm run services:down -w backend"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devEngines": {
+    "packageManager": {
+      "name": "npm",
+      "version": ">=11.0.0",
+      "onFail": "warn"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.17"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "@swc/core@1.16.32": true,
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true
+  }
+}

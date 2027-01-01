@@ -1,0 +1,10 @@
+PUT http://localhost:3000/accounts/00000000-0000-0000-0000-000000000000 HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "name": "Conta corrente",
+  "type": "CHECKING",
+  "color": "indigo",
+  "initialBalance": 250000
+}

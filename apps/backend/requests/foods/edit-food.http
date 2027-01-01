@@ -1,0 +1,13 @@
+PUT http://localhost:3000/foods/COLE_AQUI_O_ID_DO_ALIMENTO HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "name": "Whey protein",
+  "group": "PROTEIN",
+  "calories": 400,
+  "protein": 80,
+  "carbs": 8,
+  "fat": 6,
+  "serving": null
+}

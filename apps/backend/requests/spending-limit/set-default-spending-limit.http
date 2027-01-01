@@ -1,0 +1,7 @@
+PUT http://localhost:3000/spending-limit HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "amount": 400000
+}

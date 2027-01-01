@@ -1,0 +1,271 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc",
+    "import"
+  ],
+  "ignorePatterns": [
+    "src/app/routeTree.gen.ts",
+    "src/components/ui/**"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "import/no-cycle": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "message": "Use o caminho com @/ em vez de ../",
+            "regex": "^\\.\\./"
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/app/routes/**"
+      ],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    },
+    {
+      "files": [
+        "src/components/**",
+        "src/config/**",
+        "src/hooks/**",
+        "src/lib/**",
+        "src/types/**",
+        "src/utils/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "O código compartilhado (components, config, hooks, lib, types, utils) não importa de features nem de app."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/account/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/account",
+                  "!@/features/account/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "Uma feature não importa de outra feature nem de app. Mova o que é comum para a camada compartilhada (components, lib, types, utils...)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/auth/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/auth",
+                  "!@/features/auth/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "Uma feature não importa de outra feature nem de app. Mova o que é comum para a camada compartilhada (components, lib, types, utils...)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/users/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/users",
+                  "!@/features/users/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "Uma feature não importa de outra feature nem de app. Mova o que é comum para a camada compartilhada (components, lib, types, utils...)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/finance/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/finance",
+                  "!@/features/finance/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "Uma feature não importa de outra feature nem de app. Mova o que é comum para a camada compartilhada (components, lib, types, utils...)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/tasks/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/tasks",
+                  "!@/features/tasks/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "Uma feature não importa de outra feature nem de app. Mova o que é comum para a camada compartilhada (components, lib, types, utils...)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/fitness/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/fitness",
+                  "!@/features/fitness/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "Uma feature não importa de outra feature nem de app. Mova o que é comum para a camada compartilhada (components, lib, types, utils...)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/nutrition/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "message": "Use o caminho com @/ em vez de ../",
+                "regex": "^\\.\\./"
+              },
+              {
+                "group": [
+                  "@/features/**",
+                  "!@/features/nutrition",
+                  "!@/features/nutrition/**",
+                  "@/app/**",
+                  "@/app"
+                ],
+                "message": "Uma feature não importa de outra feature nem de app. Mova o que é comum para a camada compartilhada (components, lib, types, utils...)."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

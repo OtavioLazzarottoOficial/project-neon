@@ -1,0 +1,11 @@
+POST http://localhost:3000/transfers HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "fromAccountId": "00000000-0000-0000-0000-000000000000",
+  "toAccountId": "00000000-0000-0000-0000-000000000000",
+  "amount": 20000,
+  "date": "2026-12-29",
+  "description": "Saque"
+}

@@ -1,0 +1,8 @@
+DELETE http://localhost:3000/me HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+Accept: application/json
+
+{
+  "password": "123456"
+}

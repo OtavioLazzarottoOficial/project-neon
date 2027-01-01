@@ -1,0 +1,2 @@
+DELETE http://localhost:3000/tasks/COLE_AQUI_O_ID_DA_TAREFA HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN

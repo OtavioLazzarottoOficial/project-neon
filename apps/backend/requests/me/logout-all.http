@@ -1,0 +1,3 @@
+POST http://localhost:3000/me/logout-all HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Accept: application/json

@@ -1,0 +1,101 @@
+import { MuscleGroup } from '@/modules/fitness/domain/enterprise/entities/muscle-group';
+
+/**
+ * Catálogo com que todo usuário começa (criado no primeiro GET /exercises). Sem vídeo:
+ * o usuário cola o link de um vídeo de que goste; até lá, o app oferece a busca no YouTube.
+ */
+const CATALOG: Record<MuscleGroup, string[]> = {
+  CHEST: [
+    'Supino reto com barra',
+    'Supino reto com halteres',
+    'Supino inclinado com barra',
+    'Supino inclinado com halteres',
+    'Supino declinado',
+    'Supino na máquina',
+    'Crucifixo com halteres',
+    'Crucifixo inclinado',
+    'Crossover no cabo',
+    'Voador (peck deck)',
+    'Flexão de braço',
+  ],
+  BACK: [
+    'Puxada frontal',
+    'Puxada com triângulo',
+    'Barra fixa',
+    'Remada curvada com barra',
+    'Remada unilateral com halter',
+    'Remada baixa no cabo',
+    'Remada cavalinho',
+    'Remada na máquina',
+    'Pulldown com braços estendidos',
+    'Levantamento terra',
+    'Hiperextensão lombar',
+  ],
+  SHOULDERS: [
+    'Desenvolvimento com halteres',
+    'Desenvolvimento com barra',
+    'Desenvolvimento na máquina',
+    'Elevação lateral',
+    'Elevação frontal',
+    'Crucifixo invertido',
+    'Remada alta',
+    'Face pull',
+    'Encolhimento com halteres',
+  ],
+  BICEPS: [
+    'Rosca direta com barra',
+    'Rosca alternada com halteres',
+    'Rosca martelo',
+    'Rosca concentrada',
+    'Rosca Scott',
+    'Rosca no cabo',
+  ],
+  TRICEPS: [
+    'Tríceps na polia com corda',
+    'Tríceps na polia com barra',
+    'Tríceps testa',
+    'Tríceps francês',
+    'Tríceps coice',
+    'Mergulho no banco',
+    'Paralelas',
+  ],
+  FOREARMS: ['Rosca de punho', 'Rosca inversa'],
+  QUADRICEPS: [
+    'Agachamento livre',
+    'Agachamento no smith',
+    'Agachamento goblet',
+    'Agachamento búlgaro',
+    'Leg press 45°',
+    'Hack machine',
+    'Cadeira extensora',
+    'Afundo',
+  ],
+  HAMSTRINGS: ['Mesa flexora', 'Cadeira flexora', 'Flexora em pé', 'Stiff', 'Levantamento terra romeno'],
+  GLUTES: ['Elevação pélvica', 'Glúteo no cabo', 'Glúteo na máquina', 'Cadeira abdutora', 'Cadeira adutora'],
+  CALVES: ['Panturrilha em pé', 'Panturrilha sentado', 'Panturrilha no leg press'],
+  ABS: [
+    'Abdominal supra',
+    'Abdominal infra',
+    'Abdominal oblíquo',
+    'Abdominal na polia',
+    'Prancha',
+    'Prancha lateral',
+    'Roda abdominal',
+  ],
+  FULL_BODY: ['Burpee', 'Kettlebell swing', 'Thruster', 'Clean com barra'],
+  CARDIO: [
+    'Esteira',
+    'Bicicleta ergométrica',
+    'Elíptico',
+    'Escada',
+    'Remo ergométrico',
+    'Pular corda',
+    'Corrida ao ar livre',
+    'Caminhada',
+    'Natação',
+  ],
+};
+
+export const DEFAULT_EXERCISES: { name: string; muscleGroup: MuscleGroup }[] = Object.entries(CATALOG).flatMap(
+  ([muscleGroup, names]) => names.map((name) => ({ name, muscleGroup: muscleGroup as MuscleGroup })),
+);

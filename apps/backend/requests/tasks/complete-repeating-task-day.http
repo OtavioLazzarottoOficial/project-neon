@@ -1,0 +1,8 @@
+PATCH http://localhost:3000/tasks/COLE_AQUI_O_ID_DA_TAREFA/done HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "done": true,
+  "date": "2026-12-29"
+}

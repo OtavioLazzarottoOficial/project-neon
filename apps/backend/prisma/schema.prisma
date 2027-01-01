@@ -1,0 +1,536 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===== Módulo identity: usuários, sessões e senha =====
+
+enum Role {
+  EMPLOYEE
+  ADMIN
+}
+
+model User {
+  id                   String    @id @default(uuid())
+  name                 String
+  email                String    @unique
+  password             String
+  active               Boolean   @default(false)
+  roles                Role      @default(EMPLOYEE)
+  /// Limite de gastos de todo mês, em centavos (null = sem limite). Um mês pode ter outro valor em MonthlySpendingLimit.
+  monthlySpendingLimit Int?      @map("monthly_spending_limit")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime? @updatedAt @map("updated_at")
+  tokenVersion         Int       @default(0) @map("token_version")
+
+  passwordResetTokens PasswordResetToken[]
+  refreshTokens       RefreshToken[]
+  categories          Category[]
+  transactions        Transaction[]
+  recurrences         Recurrence[]
+  accounts            Account[]
+  spendingLimits      MonthlySpendingLimit[]
+  transfers           Transfer[]
+  tasks               Task[]
+  workoutPlans        WorkoutPlan[]
+  exercises           Exercise[]
+  workouts            Workout[]
+  foods               Food[]
+  mealEntries         MealEntry[]
+  nutritionGoals      NutritionGoals?
+  waterIntakes        WaterIntake[]
+
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  tokenHash    String    @unique @map("token_hash")
+  tokenVersion Int       @map("token_version")
+  expiresAt    DateTime  @map("expires_at")
+  usedAt       DateTime? @map("used_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+// ===== Módulo finance: categorias, lançamentos, recorrências, contas, transferências e limites =====
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+/// Categoria de lançamentos de um usuário (cada usuário tem as suas).
+model Category {
+  id            String          @id @default(uuid())
+  userId        String          @map("user_id")
+  name          String
+  type          TransactionType
+  /// Chave da paleta de cores (ex.: "indigo"), não um código de cor
+  color         String
+  /// Limite de gastos por mês, em centavos (só em categorias de despesa; null = sem limite)
+  monthlyBudget Int?            @map("monthly_budget")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime?       @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  recurrences  Recurrence[]
+
+  @@unique([userId, type, name])
+  @@map("categories")
+}
+
+/// Lançamento (despesa ou receita) de um usuário. Valores em centavos.
+model Transaction {
+  id                 String          @id @default(uuid())
+  userId             String          @map("user_id")
+  categoryId         String          @map("category_id")
+  type               TransactionType
+  description        String
+  amount             Int
+  date               DateTime        @db.Date
+  /// Parcelas de uma mesma compra têm o mesmo grupo
+  installmentGroupId String?         @map("installment_group_id")
+  installmentNumber  Int?            @map("installment_number")
+  installmentTotal   Int?            @map("installment_total")
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime?       @updatedAt @map("updated_at")
+
+  /// Conta de onde o dinheiro sai (despesa) ou para onde entra (receita)
+  accountId    String      @map("account_id")
+  /// Recorrência que gerou o lançamento (some se a recorrência for parada)
+  recurrenceId String?     @map("recurrence_id")
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Categoria com lançamentos não pode ser apagada
+  category     Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  recurrence   Recurrence? @relation(fields: [recurrenceId], references: [id], onDelete: SetNull)
+  // Conta com lançamentos não pode ser apagada
+  account      Account     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  // Cada recorrência gera um lançamento por data: evita duplicar se duas requisições gerarem ao mesmo tempo
+  @@unique([recurrenceId, date])
+  @@index([userId, date])
+  @@index([installmentGroupId])
+  @@index([accountId])
+  @@index([categoryId])
+  @@map("transactions")
+}
+
+/// Lançamento que se repete todo mês. Os lançamentos são gerados quando chega o dia.
+model Recurrence {
+  id          String          @id @default(uuid())
+  userId      String          @map("user_id")
+  categoryId  String          @map("category_id")
+  type        TransactionType
+  description String
+  /// Valor de cada mês, em centavos
+  amount      Int
+  accountId   String          @map("account_id")
+  /// Dia do mês (1 a 31); em mês mais curto, cai no último dia
+  day         Int
+  /// Data do próximo lançamento a gerar
+  nextDate    DateTime        @map("next_date") @db.Date
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime?       @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Categoria usada numa recorrência não pode ser apagada
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  account      Account       @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  transactions Transaction[]
+
+  @@index([userId, nextDate])
+  @@index([categoryId])
+  @@index([accountId])
+  @@map("recurrences")
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  CASH
+  CREDIT_CARD
+  INVESTMENT
+}
+
+/// Conta ou carteira onde o dinheiro fica. Cartão de crédito é uma conta que fica negativa com os gastos.
+model Account {
+  id             String      @id @default(uuid())
+  userId         String      @map("user_id")
+  name           String
+  type           AccountType
+  /// Chave da paleta de cores (ex.: "indigo"), como nas categorias
+  color          String
+  /// Saldo no dia em que a conta começou a ser usada aqui, em centavos (pode ser negativo)
+  initialBalance Int         @default(0) @map("initial_balance")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime?   @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  recurrences  Recurrence[]
+  transfersOut Transfer[]    @relation("TransferFrom")
+  transfersIn  Transfer[]    @relation("TransferTo")
+
+  @@unique([userId, name])
+  @@map("accounts")
+}
+
+/// Dinheiro movido entre duas contas do usuário. Não conta como despesa nem receita.
+model Transfer {
+  id            String    @id @default(uuid())
+  userId        String    @map("user_id")
+  fromAccountId String    @map("from_account_id")
+  toAccountId   String    @map("to_account_id")
+  /// Em centavos, sempre positivo
+  amount        Int
+  date          DateTime  @db.Date
+  description   String    @default("")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime? @updatedAt @map("updated_at")
+
+  user        User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Conta com transferências não pode ser apagada
+  fromAccount Account @relation("TransferFrom", fields: [fromAccountId], references: [id], onDelete: Restrict)
+  toAccount   Account @relation("TransferTo", fields: [toAccountId], references: [id], onDelete: Restrict)
+
+  @@index([userId, date])
+  @@index([fromAccountId])
+  @@index([toAccountId])
+  @@map("transfers")
+}
+
+/// Limite de gastos de um mês específico, no lugar do limite de todo mês do usuário.
+model MonthlySpendingLimit {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  /// "2026-12"
+  month     String    @db.VarChar(7)
+  /// Em centavos
+  amount    Int
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month])
+  @@map("monthly_spending_limits")
+}
+
+// ===== Módulo tasks: tarefas do dia a dia =====
+
+model Task {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  title       String
+  notes       String?
+  /// Dia da tarefa; se ela repete, o primeiro dia em que aparece
+  date        DateTime  @db.Date
+  /// Horário opcional, "07:30"
+  time        String?   @db.VarChar(5)
+  important   Boolean   @default(false)
+  /// Dias da semana em que repete (0 = domingo ... 6 = sábado); vazio = não repete
+  weekdays    Int[]     @default([])
+  /// Quando foi feita (só tarefa que não repete; a que repete usa TaskCompletion)
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime? @updatedAt @map("updated_at")
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  completions TaskCompletion[]
+
+  @@index([userId, date])
+  @@map("tasks")
+}
+
+/// Um dia em que uma tarefa que repete foi feita
+model TaskCompletion {
+  id        String   @id @default(uuid())
+  taskId    String   @map("task_id")
+  date      DateTime @db.Date
+  createdAt DateTime @default(now()) @map("created_at")
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, date])
+  @@map("task_completions")
+}
+
+// ===== Módulo fitness: academia (fichas, treinos feitos e evolução) =====
+
+enum ExerciseKind {
+  /// Com carga: séries, repetições e peso
+  STRENGTH
+  /// Por tempo e distância (esteira, bicicleta)
+  CARDIO
+}
+
+/// Grupo muscular do exercício (CARDIO = exercício por tempo e distância)
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  FOREARMS
+  QUADRICEPS
+  HAMSTRINGS
+  GLUTES
+  CALVES
+  ABS
+  FULL_BODY
+  CARDIO
+}
+
+/// Exercício da lista do usuário: começa com o catálogo padrão e ele acrescenta, edita ou apaga
+model Exercise {
+  id          String      @id @default(uuid())
+  userId      String      @map("user_id")
+  name        String
+  muscleGroup MuscleGroup @map("muscle_group")
+  /// Link do YouTube (normalizado para https://www.youtube.com/watch?v=ID); null = sem vídeo
+  videoUrl    String?     @map("video_url")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime?   @updatedAt @map("updated_at")
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planExercises    PlanExercise[]
+  workoutExercises WorkoutExercise[]
+
+  @@unique([userId, name])
+  @@map("exercises")
+}
+
+/// Ficha de treino (Treino A, B...): exercícios e os dias da semana em que é feita
+model WorkoutPlan {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  name      String
+  /// Dias da semana (0 = domingo ... 6 = sábado); vazio = sem dia fixo
+  weekdays  Int[]     @default([])
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises PlanExercise[]
+  workouts  Workout[]
+
+  @@unique([userId, name])
+  @@map("workout_plans")
+}
+
+/// Exercício de uma ficha, com o que se pretende fazer
+model PlanExercise {
+  id              String       @id @default(uuid())
+  planId          String       @map("plan_id")
+  /// Exercício da lista (null se foi apagado; o nome fica)
+  exerciseId      String?      @map("exercise_id")
+  position        Int
+  name            String
+  kind            ExerciseKind
+  /// Descanso entre as séries, em segundos
+  restSeconds     Int?         @map("rest_seconds")
+  durationSeconds Int?         @map("duration_seconds")
+  distanceMeters  Int?         @map("distance_meters")
+
+  plan     WorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  exercise Exercise?   @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  /// Séries planejadas (só exercício com carga), cada uma com as suas repetições e carga
+  sets     PlanSet[]
+
+  @@index([planId])
+  @@map("plan_exercises")
+}
+
+/// Série planejada de um exercício com carga na ficha
+model PlanSet {
+  id             String @id @default(uuid())
+  planExerciseId String @map("plan_exercise_id")
+  position       Int
+  reps           Int
+  /// Carga sugerida, em gramas
+  weight         Int?
+
+  planExercise PlanExercise @relation(fields: [planExerciseId], references: [id], onDelete: Cascade)
+
+  @@index([planExerciseId])
+  @@map("plan_sets")
+}
+
+/// Treino feito (ou em andamento), copiado da ficha no início
+model Workout {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  /// Ficha de origem; apagar a ficha mantém o treino no histórico
+  planId     String?   @map("plan_id")
+  name       String
+  date       DateTime  @db.Date
+  startedAt  DateTime  @map("started_at")
+  /// null = em andamento
+  finishedAt DateTime? @map("finished_at")
+  notes      String?
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime? @updatedAt @map("updated_at")
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan      WorkoutPlan?      @relation(fields: [planId], references: [id], onDelete: SetNull)
+  exercises WorkoutExercise[]
+
+  @@index([userId, date])
+  @@map("workouts")
+}
+
+model WorkoutExercise {
+  id          String       @id @default(uuid())
+  workoutId   String       @map("workout_id")
+  /// Exercício da lista (null se foi apagado; o nome fica)
+  exerciseId  String?      @map("exercise_id")
+  position    Int
+  name        String
+  kind        ExerciseKind
+  restSeconds Int?         @map("rest_seconds")
+
+  workout  Workout      @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise Exercise?    @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  sets     WorkoutSet[]
+
+  @@index([workoutId])
+  @@map("workout_exercises")
+}
+
+/// Uma série feita: repetições e carga (em gramas), ou tempo e distância no cardio
+model WorkoutSet {
+  id              String  @id @default(uuid())
+  exerciseId      String  @map("exercise_id")
+  position        Int
+  reps            Int?
+  weight          Int?
+  durationSeconds Int?    @map("duration_seconds")
+  distanceMeters  Int?    @map("distance_meters")
+  done            Boolean @default(false)
+
+  exercise WorkoutExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([exerciseId])
+  @@map("workout_sets")
+}
+
+// ===== Módulo nutrition: alimentação (alimentos, refeições do dia, metas e água) =====
+
+enum FoodGroup {
+  CARBS
+  LEGUMES
+  PROTEIN
+  DAIRY
+  FATS
+  FRUITS
+  VEGETABLES
+  SWEETS
+  DRINKS
+  OTHER
+}
+
+enum Meal {
+  BREAKFAST
+  LUNCH
+  SNACK
+  DINNER
+}
+
+/// Alimento da lista do usuário. Valores por 100 g (kcal e gramas, com uma casa decimal).
+model Food {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  name         String
+  group        FoodGroup
+  calories     Float
+  protein      Float
+  carbs        Float
+  fat          Float
+  /// Porção opcional (ex.: "fatia" de 25 g), para registrar por porção em vez de gramas
+  servingName  String?   @map("serving_name")
+  servingGrams Int?      @map("serving_grams")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime? @updatedAt @map("updated_at")
+
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries MealEntry[]
+
+  @@unique([userId, name])
+  @@map("foods")
+}
+
+/// Alimento comido numa refeição do dia. Guarda o nome e os valores por 100 g da época,
+/// para o histórico não mudar quando o alimento é editado ou apagado.
+model MealEntry {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  meal      Meal
+  foodId    String?  @map("food_id")
+  name      String
+  grams     Int
+  calories  Float
+  protein   Float
+  carbs     Float
+  fat       Float
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food Food? @relation(fields: [foodId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@map("meal_entries")
+}
+
+/// Metas do dia (null = sem meta).
+model NutritionGoals {
+  userId    String    @id @map("user_id")
+  calories  Int?
+  protein   Int?
+  carbs     Int?
+  fat       Int?
+  waterMl   Int?      @map("water_ml")
+  updatedAt DateTime? @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition_goals")
+}
+
+/// Água bebida (cada toque em "+250 ml" é um registro; desfazer apaga o último).
+model WaterIntake {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  date      DateTime @db.Date
+  ml        Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("water_intakes")
+}

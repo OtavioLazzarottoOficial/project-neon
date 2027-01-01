@@ -1,0 +1,2 @@
+GET http://localhost:3000/dashboard?month=2026-12 HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN

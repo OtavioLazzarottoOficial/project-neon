@@ -1,0 +1,2 @@
+# A extensão HTTP Client (mkloubert) só lê arquivos .http com quebra de linha CRLF
+*.http text eol=crlf

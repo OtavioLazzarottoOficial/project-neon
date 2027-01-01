@@ -1,0 +1,2 @@
+DELETE http://localhost:3000/water-intakes/COLE_AQUI_O_ID_DO_REGISTRO HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN

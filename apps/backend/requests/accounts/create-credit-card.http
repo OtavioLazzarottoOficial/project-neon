@@ -1,0 +1,10 @@
+POST http://localhost:3000/accounts HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "name": "Cartao de credito",
+  "type": "CREDIT_CARD",
+  "color": "violet",
+  "initialBalance": -120000
+}

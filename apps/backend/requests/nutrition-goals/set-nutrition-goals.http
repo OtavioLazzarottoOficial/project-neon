@@ -1,0 +1,11 @@
+PUT http://localhost:3000/nutrition-goals HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "calories": 2200,
+  "protein": 150,
+  "carbs": 250,
+  "fat": 70,
+  "waterMl": 2500
+}

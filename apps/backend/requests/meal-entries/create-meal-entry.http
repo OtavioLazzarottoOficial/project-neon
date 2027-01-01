@@ -1,0 +1,10 @@
+POST http://localhost:3000/meal-entries HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "date": "2026-12-29",
+  "meal": "BREAKFAST",
+  "foodId": "COLE_AQUI_O_ID_DO_ALIMENTO",
+  "grams": 30
+}

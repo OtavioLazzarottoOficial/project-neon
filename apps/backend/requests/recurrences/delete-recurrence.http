@@ -1,0 +1,2 @@
+DELETE http://localhost:3000/recurrences/00000000-0000-0000-0000-000000000000 HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN

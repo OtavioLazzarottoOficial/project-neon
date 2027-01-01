@@ -1,0 +1,10 @@
+POST http://localhost:3000/tasks HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "title": "Academia",
+  "date": "2026-12-29",
+  "time": "07:00",
+  "weekdays": [1, 3, 5]
+}

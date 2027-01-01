@@ -1,0 +1,52 @@
+# Blueprint do Render: a API (apps/backend). O frontend fica na Vercel (apps/frontend/vercel.json).
+# No Render: New > Blueprint > escolha o repositorio. As variaveis com "sync: false" sao pedidas no painel.
+services:
+  - type: web
+    name: nexo-api
+    runtime: node
+    plan: free
+    # Mesma regiao do banco (Neon) e do Redis (Upstash): us-east-1
+    region: virginia
+    # --include=dev: NODE_ENV=production faria o npm pular o tsup e o prisma (devDependencies)
+    buildCommand: npm ci --include=dev --workspace backend --include-workspace-root && npm run build -w backend && npm run db:deploy -w backend
+    startCommand: npm run start -w backend
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    # So publica de novo quando o backend (ou as dependencias) mudar
+    buildFilter:
+      paths:
+        - apps/backend/**
+        - package.json
+        - package-lock.json
+        - render.yaml
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_EXPIRES_IN
+        value: 15m
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: JWT_PRIVATE_KEY
+        sync: false
+      - key: JWT_PUBLIC_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: PASSWORD_RESET_URL
+        sync: false
+      - key: SMTP_HOST
+        value: smtp.resend.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_SECURE
+        value: "true"
+      - key: SMTP_USER
+        value: resend
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false

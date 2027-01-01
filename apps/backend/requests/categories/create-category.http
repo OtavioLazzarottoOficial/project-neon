@@ -1,0 +1,10 @@
+POST http://localhost:3000/categories HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "name": "Pets",
+  "type": "EXPENSE",
+  "color": "amber",
+  "monthlyBudget": 30000
+}

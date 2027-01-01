@@ -1,0 +1,2 @@
+GET http://localhost:3000/nutrition/history?from=2026-12-28&to=2027-01-03 HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN

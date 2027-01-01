@@ -1,0 +1,12 @@
+POST http://localhost:3000/recurrences HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "type": "EXPENSE",
+  "categoryId": "00000000-0000-0000-0000-000000000000",
+  "accountId": "00000000-0000-0000-0000-000000000000",
+  "description": "Aluguel",
+  "amount": 180000,
+  "startDate": "2027-01-10"
+}

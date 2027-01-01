@@ -1,0 +1,13 @@
+POST http://localhost:3000/transactions HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
+Content-Type: application/json
+
+{
+  "type": "EXPENSE",
+  "categoryId": "00000000-0000-0000-0000-000000000000",
+  "accountId": "00000000-0000-0000-0000-000000000000",
+  "description": "Notebook",
+  "amount": 360000,
+  "date": "2026-12-29",
+  "installments": 3
+}

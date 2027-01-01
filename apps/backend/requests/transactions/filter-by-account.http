@@ -1,0 +1,2 @@
+GET http://localhost:3000/transactions?month=2026-12&accountId=00000000-0000-0000-0000-000000000000 HTTP/1.1
+Authorization: Bearer COLE_AQUI_O_ACCESS_TOKEN
