@@ -10,8 +10,8 @@ dist/
 # Backend
 /apps/backend/src/generated/prisma
 
-# Frontend
-/apps/frontend/src/app/routeTree.gen.ts
+# Frontend: o routeTree.gen.ts fica versionado, porque o tsc -b do build roda antes do
+# plugin do Vite que o gera (num clone novo, como na Vercel, ele nao existiria)
 
 # Arquivos temporarios do plugin do TanStack Router
 .tanstack/
