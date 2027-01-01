@@ -8,6 +8,21 @@
 - Comandos de raiz: `npm run dev`, `build`, `typecheck`, `lint`, `test`, `test:e2e`, `services:up`.
 - Componentes shadcn: `npx shadcn@latest add <componente>` dentro de `apps/frontend`.
 
+## Publicação (passo a passo em `DEPLOY.md`)
+
+- Frontend na **Vercel** (Root Directory `apps/frontend`, configuração em `apps/frontend/vercel.json`: instala só o
+  workspace `frontend` a partir da raiz, `npm run build`, saída `dist` e rewrite de tudo para `index.html`, para as
+  rotas do TanStack Router abrirem ao recarregar). A URL da API vem de `VITE_API_URL` (no build).
+- API no **Render** (`render.yaml` na raiz, Blueprint): instala com `--include=dev`, `npm run build -w backend`,
+  `npm run db:deploy -w backend` (`prisma migrate deploy`) e `npm run start -w backend`. Postgres na **Neon**,
+  Redis na **Upstash** (`rediss://`), e-mail pelo SMTP do **Resend**; tudo em us-east-1.
+- CORS: o backend só responde ao navegador das origens em `CORS_ORIGIN` (lista por vírgula, sem barra no fim;
+  vazio = sem CORS, como em desenvolvimento, onde o proxy `/api` do Vite deixa tudo na mesma origem).
+  Middleware em `infra/http/middlewares/cors.ts`. Variável nova do backend: acrescente no `.env.example` e,
+  se a produção precisar, no `render.yaml`. Variável nova do frontend: no painel da Vercel.
+- Deploy é `git push` na `main` (repositório no GitHub). O `devEngines` da raiz aceita qualquer npm 11 (só avisa),
+  porque a Vercel e o Render não têm a mesma versão do npm local.
+
 ## Identidade visual do frontend
 
 Siga o guia `apps/frontend/STYLEGUIDE.md` (cores, fonte, cantos, logo e padrões de tela).
